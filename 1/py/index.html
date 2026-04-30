@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Добрая Булочка | Домашняя выпечка</title>
+    <!-- Мягкий шрифт -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #D98E5B;
+            --primary-light: #F4A261;
+            --primary-dark: #B96E3C;
+            --secondary: #4A2A1A;
+            --light: #FFF9F2;
+            --cream: #FEF5EA;
+            --text: #5F4433;
+            --bg-body: #FFF9F2;
+            --card-bg: white;
+            --text-color: #5F4433;
+            --heading-color: #4A2A1A;
+            --shadow-sm: 0 10px 30px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 20px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        body {
+            font-family: 'Quicksand', 'Segoe UI', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-color);
+            line-height: 1.5;
+            overflow-x: hidden;
+            font-weight: 500;
+        }
+
+        /* Тёмная тема */
+        body.dark {
+            --bg-body: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text-color: #e0c8b0;
+            --heading-color: #D98E5B;
+            --cream: #2a2a2a;
+        }
+
+        /* ===== ПРЕЛОАДЕР ===== */
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--secondary);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.5s;
+        }
+        .preloader.hide { opacity: 0; visibility: hidden; }
+        .rolling-pin {
+            width: 70px;
+            height: 70px;
+            border: 4px solid var(--primary);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 249, 242, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 1000;
+            transition: all 0.3s;
+            padding: 0.8rem 0;
+        }
+        body.dark .navbar { background: rgba(30, 30, 30, 0.95); }
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--heading-color);
+        }
+        .logo-icon { font-size: 2rem; animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+        .nav-menu { display: flex; gap: 2rem; list-style: none; }
+        .nav-link {
+            text-decoration: none;
+            color: var(--heading-color);
+            font-weight: 600;
+            transition: 0.2s;
+        }
+        .nav-link:hover { color: var(--primary); }
+        .nav-toggle { display: none; flex-direction: column; gap: 6px; cursor: pointer; }
+        .nav-toggle span { width: 28px; height: 3px; background: var(--heading-color); }
+
+        /* Кнопка темы */
+        .theme-toggle {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: none;
+            cursor: pointer;
+            z-index: 1000;
+            color: white;
+            font-size: 1.4rem;
+            transition: 0.2s;
+        }
+        .theme-toggle:hover { transform: scale(1.1); background: var(--primary-dark); }
+
+        /* HERO */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(44,24,16,0.65), rgba(30,20,12,0.75)), url('https://images.wallpaperscraft.ru/image/single/pshenitsa_pole_kolosia_1242935_1920x1080.jpg') center/cover;
+            background-attachment: fixed;
+            color: white;
+        }
+        .hero-content { max-width: 800px; padding: 0 20px; }
+        .hero-logo { font-size: 4.5rem; font-weight: 800; margin-bottom: 15px; }
+        .hero-slogan { font-size: 1.3rem; margin-bottom: 20px; background: rgba(0,0,0,0.4); display: inline-block; padding: 6px 20px; border-radius: 40px; }
+        .btn {
+            padding: 12px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-3px); }
+        .btn-outline { border: 2px solid white; color: white; background: transparent; }
+        .btn-outline:hover { background: white; color: var(--secondary); }
+        .hero-stats { display: flex; justify-content: center; gap: 40px; margin-top: 50px; flex-wrap: wrap; }
+        .stat-number { font-size: 2rem; font-weight: 800; color: var(--primary); }
+        .scroll-indicator {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: bounce 2s infinite;
+            cursor: pointer;
+        }
+
+        /* Секции */
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        section { padding: 90px 0; }
+        .section-header { text-align: center; margin-bottom: 55px; }
+        .section-title { font-size: 2.8rem; font-weight: 700; color: var(--heading-color); margin-bottom: 15px; }
+        .highlight { color: var(--primary); }
+        .title-divider { width: 70px; height: 3px; background: var(--primary); margin: 0 auto; border-radius: 4px; }
+
+        /* Преимущества (карточки) */
+        .advantages-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 35px;
+        }
+        .adv-card {
+            background: var(--card-bg);
+            border-radius: 28px;
+            padding: 38px 28px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+        }
+        .adv-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-md); }
+        .adv-icon i { font-size: 2.8rem; color: var(--primary); margin-bottom: 20px; }
+        .adv-card h3 { font-size: 1.6rem; font-weight: 700; margin-bottom: 12px; color: var(--heading-color); }
+
+        /* ========== МЕНЮ - ИСПРАВЛЕНЫ КАРТОЧКИ (кнопка на одной высоте) ========== */
+        .menu-filters {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 45px;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 8px 26px;
+            border: 2px solid var(--primary);
+            background: transparent;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--heading-color);
+            transition: 0.2s;
+        }
+        .filter-btn:hover, .filter-btn.active { background: var(--primary); color: white; }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 35px;
+        }
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 32px;
+            overflow: hidden;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;  /* Важно: колонка для выравнивания */
+            height: 100%;           /* Занимает всю высоту сетки */
+        }
+        .product-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 0 0 3px var(--primary), 0 25px 40px rgba(0,0,0,0.15);
+        }
+        .product-img {
+            height: 230px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+        .product-img span {
+            position: absolute;
+            bottom: 12px;
+            right: 15px;
+            font-size: 2.8rem;
+            filter: drop-shadow(2px 2px 5px rgba(0,0,0,0.3));
+        }
+        .product-info {
+            padding: 22px 22px 26px;
+            flex: 1;               /* Занимает доступное пространство */
+            display: flex;
+            flex-direction: column;
+        }
+        .product-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 6px; color: var(--heading-color); }
+        .product-desc { font-size: 0.85rem; opacity: 0.8; margin-bottom: 15px; line-height: 1.4; flex-grow: 1; }
+        .product-price {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            border-top: 1px dashed rgba(217,142,91,0.3);
+            padding-top: 12px;
+        }
+        .order-icon {
+            background: var(--primary-light);
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: white;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .order-icon:hover {
+            background: var(--primary-dark);
+            transform: scale(1.08) rotate(5deg);
+            box-shadow: 0 6px 14px rgba(217,142,91,0.4);
+        }
+
+        /* ИСТОРИЯ ВО ВЕСЬ ЭКРАН */
+        .story-fullscreen {
+            position: relative;
+            min-height: 95vh;
+            display: flex;
+            align-items: center;
+            background: url('https://images.pexels.com/photos/704569/pexels-photo-704569.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover fixed;
+            background-attachment: fixed;
+        }
+        .story-fullscreen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.55);
+        }
+        .story-content-full {
+            position: relative;
+            z-index: 2;
+            max-width: 600px;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(8px);
+            border-radius: 42px;
+            padding: 45px;
+            margin-left: 8%;
+            color: white;
+        }
+        .story-tag-full { background: var(--primary); display: inline-block; padding: 5px 18px; border-radius: 40px; margin-bottom: 18px; font-size: 0.85rem; }
+        .story-content-full h2 { font-size: 2.5rem; margin-bottom: 20px; font-weight: 700; }
+        .story-features-full { display: flex; gap: 25px; margin-top: 25px; flex-wrap: wrap; }
+        .story-feature-full i { color: var(--primary); margin-right: 8px; }
+
+        /* КОНТАКТЫ + ФОРМА */
+        .contact-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 45px;
+        }
+        .contact-info, .form-container {
+            background: var(--card-bg);
+            border-radius: 34px;
+            padding: 38px;
+            box-shadow: var(--shadow-sm);
+        }
+        .info-card {
+            display: flex;
+            gap: 18px;
+            margin-bottom: 25px;
+            padding: 10px 12px;
+            border-radius: 24px;
+            transition: 0.2s;
+        }
+        .info-card:hover { background: var(--cream); transform: translateX(6px); }
+        .info-card i { font-size: 1.8rem; color: var(--primary); }
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .input-group i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+        }
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 13px 18px 13px 48px;
+            border: 1.5px solid #eee5dc;
+            border-radius: 60px;
+            font-family: inherit;
+            background: var(--bg-body);
+            color: var(--text-color);
+        }
+        .btn-block { width: 100%; justify-content: center; margin-top: 10px; }
+
+        /* ПОДВАЛ - ИСПРАВЛЕНА АНИМАЦИЯ (БЕСКОНЕЧНАЯ) */
+        footer {
+            background: linear-gradient(135deg, #2D1810, #4A2A1A);
+            color: white;
+            padding: 40px 0 25px;
+            position: relative;
+            overflow: hidden;
+        }
+        .footer-marquee {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(0,0,0,0.35);
+            padding: 7px 0;
+            white-space: nowrap;
+            overflow: hidden;
+            backdrop-filter: blur(3px);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .marquee-content {
+            display: inline-block;
+            /* Увеличенная длительность, но главное: бесконечная прокрутка без разрыва */
+            animation: marquee 35s linear infinite;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            padding-right: 50px;
+        }
+        /* Дублирующий контейнер для плавности (бесконечность) */
+        .marquee-content span { margin: 0 28px; }
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 2;
+        }
+        .footer-logo { font-size: 1.5rem; font-weight: 700; }
+        .footer-links { display: flex; gap: 25px; flex-wrap: wrap; }
+        .footer-links a { color: rgba(255,255,255,0.8); text-decoration: none; transition: 0.2s; font-weight: 500; }
+        .footer-links a:hover { color: var(--primary); }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.15);
+            position: relative;
+            z-index: 2;
+        }
+        .back-to-top {
+            background: var(--primary);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            transition: 0.2s;
+            color: white;
+            cursor: pointer;
+        }
+        .back-to-top:hover { background: var(--primary-dark); transform: translateY(-4px); }
+        .footer-cookies { position: absolute; bottom: 15px; left: 20px; opacity: 0.18; font-size: 2.8rem; animation: spinSlow 20s linear infinite; pointer-events: none; z-index: 0; }
+        .footer-cookie-right { position: absolute; bottom: 15px; right: 20px; opacity: 0.18; font-size: 2.5rem; animation: spinSlowReverse 22s linear infinite; pointer-events: none; z-index: 0; }
+        @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes spinSlowReverse { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+        .notification {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background: #4CAF50;
+            padding: 12px 24px;
+            border-radius: 60px;
+            color: white;
+            font-weight: 600;
+            z-index: 10000;
+            animation: fadeSlide 0.3s ease;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @media (max-width: 780px) {
+            .nav-menu { display: none; }
+            .nav-toggle { display: flex; }
+            .nav-menu.active {
+                display: flex;
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: var(--bg-body);
+                flex-direction: column;
+                align-items: center;
+                padding: 2rem;
+                gap: 1.5rem;
+            }
+            .hero-logo { font-size: 2.5rem; }
+            .section-title { font-size: 2rem; }
+            .contact-wrapper { grid-template-columns: 1fr; }
+            .story-content-full { margin: 0 5%; padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+<div class="preloader" id="preloader"><div class="preloader-content"><div class="rolling-pin"></div><p>готовим вкусняшки...</p></div></div>
+
+<button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i></button>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="logo"><span class="logo-icon">🥐</span>Добрая Булочка</div>
+        <ul class="nav-menu">
+            <li><a href="#home" class="nav-link">Главная</a></li>
+            <li><a href="#advantages" class="nav-link">О нас</a></li>
+            <li><a href="#menu" class="nav-link">Меню</a></li>
+            <li><a href="#story" class="nav-link">История</a></li>
+            <li><a href="#contact" class="nav-link">Контакты</a></li>
+        </ul>
+        <div class="nav-toggle"><span></span><span></span><span></span></div>
+    </div>
+</nav>
+
+<section class="hero" id="home">
+    <div class="hero-content" data-aos="fade-up">
+        <div class="hero-badge" style="background: rgba(0,0,0,0.4); display: inline-block; padding: 5px 18px; border-radius: 30px;">Домашняя выпечка с 2015</div>
+        <h1 class="hero-logo">Добрая Булочка</h1>
+        <div class="hero-slogan">✨ Выпекаем с любовью с 5 утра ✨</div>
+        <div class="hero-buttons">
+            <a href="#menu" class="btn btn-primary"><i class="fas fa-bread-slice"></i> Смотреть меню</a>
+            <a href="#contact" class="btn btn-outline"><i class="fas fa-phone-alt"></i> Связаться</a>
+        </div>
+        <div class="hero-stats">
+            <div><span class="stat-number">5000+</span><br>довольных гостей</div>
+            <div><span class="stat-number">50+</span><br>авторских рецептов</div>
+            <div><span class="stat-number">10+</span><br>лет тепла и заботы</div>
+        </div>
+    </div>
+    <div class="scroll-indicator"><span>Листайте вниз</span> <i class="fas fa-chevron-down"></i></div>
+</section>
+
+<!-- ПРЕИМУЩЕСТВА с картинкой муки -->
+<section id="advantages">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="title-divider"></div>
+            <h2 class="section-title">Наши <span class="highlight">преимущества</span></h2>
+        </div>
+        <div class="advantages-grid">
+            <!-- Карточка муки с изображением -->
+            <div class="adv-card" data-aos="flip-left">
+                <div class="adv-icon">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2948/2948046.png" alt="Мука" style="width: 60px; height: 60px; object-fit: contain; margin-bottom: 15px;">
+                </div>
+                <h3>Свежайшая мука</h3>
+                <p>Только отборная мука высшего сорта и органическая полба.</p>
+                <div style="margin-top: 12px; font-size: 0.75rem; opacity: 0.7;"><i class="fas fa-seedling"></i> 100% натурально</div>
+            </div>
+            <!-- Остальные карточки без изменений -->
+            <div class="adv-card" data-aos="flip-left" data-aos-delay="100">
+                <div class="adv-icon"><i class="fas fa-hand-peace"></i></div>
+                <h3>Ручная лепка</h3>
+                <p>Каждая булочка формируется руками наших пекарей с душой.</p>
+            </div>
+            <div class="adv-card" data-aos="flip-left" data-aos-delay="200">
+                <div class="adv-icon"><i class="fas fa-magic"></i></div>
+                <h3>Секретные начинки</h3>
+                <p>Авторские джемы, шоколадные ганаши — уникальные рецепты.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- МЕНЮ (8 ХИТОВ) с выровненными карточками -->
+<section id="menu">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="title-divider"></div>
+            <h2 class="section-title">Наши <span class="highlight">хиты</span> продаж</h2>
+        </div>
+        <div class="menu-filters">
+            <button class="filter-btn active" data-filter="all">Все</button>
+            <button class="filter-btn" data-filter="croissant">Круассаны</button>
+            <button class="filter-btn" data-filter="bread">Хлеб</button>
+            <button class="filter-btn" data-filter="dessert">Десерты</button>
+        </div>
+        <div class="menu-grid" id="productsGrid"></div>
+    </div>
+</section>
+
+<!-- ИСТОРИЯ ВО ВЕСЬ ЭКРАН -->
+<section id="story" class="story-fullscreen">
+    <div class="story-content-full" data-aos="fade-right">
+        <span class="story-tag-full">Наша история</span>
+        <h2>История с ароматом <span style="color:#D98E5B;">свежей сдобы</span></h2>
+        <p>«Добрая Булочка» родилась из маленькой семейной пекарни. С 2015 года мы каждое утро в 5 утра замешиваем тесто, следуя старинным рецептам.</p>
+        <p>Мы убеждены: настоящий хлеб — живой, на закваске, с хрустящей корочкой. Каждый день мы печём для вас багеты, круассаны и пирожные.</p>
+        <div class="story-features-full">
+            <div><i class="fas fa-award"></i> Лучшая пекарня 2024</div>
+            <div><i class="fas fa-heart"></i> Любовь в каждой булочке</div>
+        </div>
+    </div>
+</section>
+
+<!-- КОНТАКТЫ + ФОРМА -->
+<section id="contact">
+    <div class="container">
+        <div class="section-header" data-aos="fade-up">
+            <div class="title-divider"></div>
+            <h2 class="section-title">Как <span class="highlight">нас найти?</span></h2>
+        </div>
+        <div class="contact-wrapper">
+            <div class="contact-info" data-aos="fade-right">
+                <div class="info-card"><i class="fas fa-map-marker-alt"></i><div><h4>Адрес</h4><p>ул. Хлебная, д. 15, Москва</p></div></div>
+                <div class="info-card"><i class="fas fa-phone-alt"></i><div><h4>Телефон</h4><p><a href="tel:+79991234567">+7 (999) 123-45-67</a></p></div></div>
+                <div class="info-card"><i class="far fa-clock"></i><div><h4>Режим работы</h4><p>Пн–Вс: 08:00–21:00<br>Горячий хлеб каждые 2 часа</p></div></div>
+            </div>
+            <div class="form-container" data-aos="fade-left">
+                <h3 style="font-size: 1.9rem; font-weight: 700;">🍰 Забронировать столик</h3>
+                <p>или спросить о торте на заказ</p>
+                <form id="bookingForm">
+                    <div class="input-group"><i class="fas fa-user"></i><input type="text" id="nameInput" placeholder="Ваше имя" required></div>
+                    <div class="input-group"><i class="fas fa-phone"></i><input type="tel" id="phoneInput" placeholder="Номер телефона" required></div>
+                    <div class="input-group"><i class="fas fa-comment"></i><textarea id="commentInput" placeholder="Комментарий" rows="2"></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-calendar-check"></i> Забронировать</button>
+                    <div class="small-note" style="font-size:0.7rem; margin-top:12px; text-align:center;">Перезвоним в течение 15 минут</div>
+                </form>
+                <div id="formMessage"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <!-- Исправленная бесконечная строка: дублируем содержимое дважды для бесшовной анимации -->
+    <div class="footer-marquee">
+        <div class="marquee-content">
+            <span>🥐 Свежая выпечка каждые 2 часа</span>
+            <span>🍞 Натуральные ингредиенты</span>
+            <span>🥖 Ручная работа</span>
+            <span>🍰 Авторские десерты</span>
+            <span>🔥 Горячий хлеб с 5 утра</span>
+            <span>✨ Только живая закваска</span>
+            <span>🥐 Свежая выпечка каждые 2 часа</span>
+            <span>🍞 Натуральные ингредиенты</span>
+            <span>🥖 Ручная работа</span>
+            <span>🍰 Авторские десерты</span>
+            <span>🔥 Горячий хлеб с 5 утра</span>
+            <span>✨ Только живая закваска</span>
+        </div>
+    </div>
+    <div class="container">
+        <div class="footer-content"><div class="footer-logo"><span class="logo-icon">🥐</span> Добрая Булочка</div></div>
+        <div class="footer-links"><a href="#home">Главная</a><a href="#advantages">О нас</a><a href="#menu">Меню</a><a href="#story">История</a><a href="#contact">Контакты</a></div>
+        <div class="footer-bottom"><div class="copyright">© 2025 «Добрая Булочка» — тепло домашней выпечки</div><button class="back-to-top" id="backToTop"><i class="fas fa-arrow-up"></i></button></div>
+    </div>
+    <div class="footer-cookies">🍪</div><div class="footer-cookie-right">🥐</div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    // ===== ДАННЫЕ ТОВАРОВ (8 позиций) =====
+    const products = [
+        { name: "Круассан классический", desc: "Масляный, слоёный, хрустящий", price: "190 ₽", category: "croissant", img: "https://img.freepik.com/premium-photo/fresh-croissants-with-berry-jam-dark-wooden-board_93675-100967.jpg?semt=ais_hybrid&w=740", emoji: "🥐" },
+        { name: "Круассан с шоколадом", desc: "Нежное тесто с бельгийским шоколадом", price: "230 ₽", category: "croissant", img: "https://media.istockphoto.com/id/1463830243/ru/фото/вкусный-сладкий-круассан-с-шоколадом-и-фруктами-на-белом-деревянном-столе.jpg?s=612x612&w=0&k=20&c=vVLTm76kwyhtK4ktXDPeT8Cv_ZKL1BCkTWHUQu1yKvI=", emoji: "🍫" },
+        { name: "Багет традиционный", desc: "Хрустящий французский багет", price: "120 ₽", category: "bread", img: "https://cdn.lentochka.lenta.com/resample/webp/900x900/photo/599624/catalog-image/71f1e6cb-41ee-4bc2-a2af-6af227b4e13a.png", emoji: "🥖" },
+        { name: "Хлеб бородинский", desc: "Ржаной на закваске с кориандром", price: "150 ₽", category: "bread", img: "https://ferma-dv.ru/wp-content/uploads/2021/12/borodinskiy-2.jpg", emoji: "🍞" },
+        { name: "Синнабон", desc: "Коричный вихрь с крем-чизом", price: "230 ₽", category: "dessert", img: "https://avatars.mds.yandex.net/i?id=f44d2b1d5f52493fad0b60bb8473498b_l-4935694-images-thumbs&n=13", emoji: "🍥" },
+        { name: "Эклер", desc: "Заварной с шоколадным кремом", price: "180 ₽", category: "dessert", img: "https://avatars.mds.yandex.net/i?id=0bd4381f643696e41add0fe46b624083d219d6a1-4740783-images-thumbs&n=13", emoji: "🍫" },
+        { name: "Медовик", desc: "Нежный мёд и сметанный крем", price: "250 ₽", category: "dessert", img: "https://avatars.mds.yandex.net/i?id=829553de242b8df32da4351585492075_l-5160619-images-thumbs&n=13", emoji: "🍯" },
+        { name: "Чиабатта", desc: "Итальянский хлеб с оливками", price: "180 ₽", category: "bread", img: "https://avatars.mds.yandex.net/i?id=4cce02a36ecef54083efc22af89b64cf_l-5210109-images-thumbs&n=13", emoji: "🇮🇹" }
+    ];
+
+    function renderMenu(filter = 'all') {
+        const grid = document.getElementById('productsGrid');
+        if (!grid) return;
+        const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+        grid.innerHTML = filtered.map(p => `
+            <div class="product-card" data-aos="fade-up">
+                <div class="product-img" style="background-image: url('${p.img}')"><span>${p.emoji}</span></div>
+                <div class="product-info">
+                    <div class="product-title">${p.name}</div>
+                    <div class="product-desc">${p.desc}</div>
+                    <div class="product-price">
+                        <span>${p.price}</span>
+                        <div class="order-icon" data-name="${p.name}"><i class="fas fa-shopping-bag"></i></div>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+        
+        document.querySelectorAll('.order-icon').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showNotif(`🍪 ${btn.getAttribute('data-name')} добавлен в корзину! ✨`);
+            });
+        });
+    }
+
+    function showNotif(msg) {
+        let n = document.createElement('div');
+        n.className = 'notification';
+        n.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+        document.body.appendChild(n);
+        setTimeout(() => n.remove(), 2800);
+    }
+
+    // фильтры
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMenu(btn.getAttribute('data-filter'));
+        });
+    });
+
+    // прелоадер
+    window.addEventListener('load', () => {
+        setTimeout(() => document.getElementById('preloader')?.classList.add('hide'), 800);
+    });
+
+    // theme toggle
+    const themeBtn = document.getElementById('themeToggle');
+    themeBtn.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        let icon = themeBtn.querySelector('i');
+        if (document.body.classList.contains('dark')) {
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        } else {
+            icon.classList.remove('fa-sun');
+            icon.classList.add('fa-moon');
+        }
+    });
+
+    // мобильное меню
+    const toggle = document.querySelector('.nav-toggle');
+    const menu = document.querySelector('.nav-menu');
+    if (toggle) toggle.addEventListener('click', () => menu.classList.toggle('active'));
+
+    // плавный скролл
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            let target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+                if (menu) menu.classList.remove('active');
+            }
+        });
+    });
+
+    document.getElementById('backToTop')?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    document.querySelector('.scroll-indicator')?.addEventListener('click', () => window.scrollTo({ top: window.innerHeight, behavior: 'smooth' }));
+
+    // форма
+    const form = document.getElementById('bookingForm');
+    if (form) form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('nameInput').value.trim();
+        const phone = document.getElementById('phoneInput').value.trim();
+        if (!name || !phone) { showNotif('❓ Пожалуйста, укажите имя и телефон'); return; }
+        showNotif(`✨ Спасибо, ${name}! Мы перезвоним на ${phone}`);
+        form.reset();
+    });
+
+    AOS.init({ duration: 700, once: true });
+    renderMenu();
+</script>
+</body>
+</html>
